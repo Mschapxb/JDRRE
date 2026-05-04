@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R.P.D — DOSSIER TERRAIN</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+  --g:  #3dff7a;
+  --gd: #1a5c35;
+  --gk: #0a2218;
+  --am: #d4952a;
+  --r:  #e83020;
+  --rd: #6a1508;
+  --bg: #06090a;
+  --pn: #080c0a;
+  --br: #151f18;
+  --brl:#22332a;
+  --tx: #8fbfa0;
+  --td: #2e5038;
+  --tb: #cce8d4;
+  --gl: 0 0 8px rgba(61,255,122,.28);
+  --gr: 0 0 8px rgba(232,48,32,.45);
+  /* Briefcase metal palette */
+  --m1: #1a1e1b;
+  --m2: #242a25;
+  --m3: #2e3830;
+  --m4: #3a4a3c;
+  --mh: #4a6050;
+  --ms: #8aaa90;
+  --chrome: linear-gradient(180deg,#5a7060 0%,#3a4a3c 30%,#2a3830 60%,#4a5a4c 100%);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;}
+
+body{
+  font-family:'VT323',monospace;
+  color:var(--tx);
+  background:var(--bg);
+  position:relative;
+}
+
+/* ── CRT ──────────────────────────────── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0,rgba(0,0,0,.2) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;z-index:3000;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.8) 100%);
+  pointer-events:none;z-index:2999;
+}
+.grain{
+  position:fixed;inset:0;pointer-events:none;z-index:2998;
+  opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+  animation:grn .12s steps(1) infinite;
+}
+@keyframes grn{
+  0%{background-position:0 0}25%{background-position:41px -67px}
+  50%{background-position:-49px 23px}75%{background-position:29px 71px}100%{background-position:-17px -41px}
+}
+.flick{position:fixed;inset:0;pointer-events:none;z-index:2997;animation:fl 9s infinite;}
+@keyframes fl{0%,91%,100%{opacity:0}92%{opacity:.05}93%{opacity:0}95%{opacity:.07}96%{opacity:0}}
+
+/* ── BOOT ─────────────────────────────── */
+#boot{
+  position:fixed;inset:0;background:#000;z-index:9000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'VT323',monospace;color:var(--g);
+}
+.blogo{font-size:56px;color:var(--r);letter-spacing:12px;text-shadow:0 0 24px rgba(232,48,32,.9);margin-bottom:28px;animation:bp 2s ease infinite;}
+@keyframes bp{0%,100%{text-shadow:0 0 24px rgba(232,48,32,.9)}50%{text-shadow:0 0 44px rgba(232,48,32,1),0 0 80px rgba(232,48,32,.4)}}
+.bl{font-size:13px;letter-spacing:2px;color:var(--gd);margin:3px 0;opacity:0;}
+.bl.s{animation:bf .25s forwards;}
+@keyframes bf{to{opacity:1}}
+.bbw{margin-top:22px;width:260px;height:14px;border:1px solid var(--brl);position:relative;background:#030806;}
+.bbf{height:100%;background:var(--g);width:0%;box-shadow:var(--gl);}
+.bbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:2px;color:#000;mix-blend-mode:difference;}
+.bcred{margin-top:26px;font-size:12px;letter-spacing:4px;color:var(--td);opacity:0;transition:opacity .5s;}
+.bcred.s{opacity:1;}
+
+/* ── APP GRID ─────────────────────────── */
+.app{display:grid;grid-template-rows:42px 1fr;height:100vh;opacity:0;transition:opacity .8s;}
+
+/* ── HEADER ───────────────────────────── */
+.hdr{
+  background:linear-gradient(180deg,#0c1610 0%,#060a07 100%);
+  border-bottom:2px solid var(--gd);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;flex-shrink:0;position:relative;
+}
+.hdr::after{content:'';position:absolute;bottom:-5px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gd),transparent);opacity:.4;}
+.hlogo{font-size:24px;color:var(--r);letter-spacing:5px;text-shadow:var(--gr);}
+.hlogo span{color:var(--tb);}
+.hcenter{font-size:11px;letter-spacing:3px;color:var(--td);text-align:center;line-height:1.5;}
+.hright{display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.hclock{font-size:22px;color:var(--am);letter-spacing:3px;text-shadow:0 0 8px rgba(212,149,42,.5);}
+
+/* Music / MP3 drop zone in header */
+.music-area{
+  font-size:10px;letter-spacing:2px;color:var(--td);
+  border:1px dashed var(--br);padding:2px 8px;cursor:pointer;
+  transition:all .2s;position:relative;
+}
+.music-area:hover,.music-area.has{border-color:var(--gd);color:var(--g);box-shadow:var(--gl);}
+.music-area.play{color:var(--g);border-color:var(--g);box-shadow:var(--gl);}
+#audioEl{display:none;}
+
+/* ── BODY ─────────────────────────────── */
+.body{display:grid;grid-template-columns:268px 1fr;height:100%;overflow:hidden;}
+
+/* ── LEFT PANEL ───────────────────────── */
+.lpanel{
+  border-right:1px solid var(--br);
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--pn);
+}
+.ph{
+  background:linear-gradient(180deg,#0e1a10 0%,#070d08 100%);
+  border-bottom:1px solid var(--brl);
+  padding:5px 10px;font-size:14px;letter-spacing:3px;
+  color:var(--g);display:flex;align-items:center;
+  justify-content:space-between;flex-shrink:0;text-shadow:var(--gl);
+}
+.ph::before{content:'> ';color:var(--gd);}
+.pb{flex:1;overflow-y:auto;padding:10px;scrollbar-width:thin;scrollbar-color:var(--gd) #030807;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:#030807;}
+::-webkit-scrollbar-thumb{background:var(--gd);}
+
+/* Portrait */
+.port-wrap{
+  position:relative;width:100%;aspect-ratio:3/4;
+  background:#040807;border:2px solid var(--br);
+  margin-bottom:10px;overflow:hidden;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s;
+}
+.port-wrap:hover{border-color:var(--brl);}
+.port-wrap.dov{border-color:var(--g);box-shadow:inset 0 0 18px rgba(61,255,122,.08);}
+/* scratches */
+.port-wrap::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(88deg,transparent,transparent 38px,rgba(255,255,255,.01) 38px,rgba(255,255,255,.01) 39px),
+             repeating-linear-gradient(3deg,transparent,transparent 75px,rgba(255,255,255,.007) 75px,rgba(255,255,255,.007) 76px);
+  pointer-events:none;z-index:3;
+}
+.port-wrap::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(61,255,122,.03) 0%,transparent 55%,rgba(0,0,0,.55) 100%);
+  pointer-events:none;z-index:2;
+}
+.p-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;filter:grayscale(.55) sepia(.25) contrast(1.1) brightness(.85);z-index:1;}
+.p-ico{font-size:58px;opacity:.2;z-index:1;transition:opacity .2s;}
+.p-hint{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:12px;letter-spacing:2px;color:var(--gd);line-height:2.2;
+  opacity:0;transition:opacity .2s;z-index:4;text-align:center;
+}
+.port-wrap:hover .p-hint{opacity:1;}
+.port-wrap:hover .p-ico{opacity:.07;}
+.p-lbl{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,transparent 100%);
+  padding:24px 8px 6px;z-index:5;
+}
+.ni{background:transparent;border:none;border-bottom:1px solid var(--gd);color:var(--tb);font-family:'Special Elite',serif;font-size:15px;width:100%;letter-spacing:2px;outline:none;text-shadow:0 0 6px rgba(61,255,122,.25);}
+.ri{background:transparent;border:none;color:var(--am);font-family:'VT323',monospace;font-size:13px;letter-spacing:3px;width:100%;outline:none;text-transform:uppercase;margin-top:3px;}
+
+/* Health */
+.hbox{background:#040807;border:1px solid var(--br);padding:8px;margin-bottom:10px;position:relative;}
+.hbox::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 8px,rgba(61,255,122,.012) 8px,rgba(61,255,122,.012) 9px);pointer-events:none;}
+.hlbl{font-size:11px;letter-spacing:3px;color:var(--td);margin-bottom:5px;}
+.ecgw{height:36px;background:#000;border:1px solid #0a1a0e;overflow:hidden;}
+.ecgs{width:200%;height:100%;animation:ecgS 3s linear infinite;}
+@keyframes ecgS{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.stxt{font-size:20px;letter-spacing:4px;text-align:center;margin-top:4px;}
+.stxt.fine{color:var(--g);text-shadow:var(--gl);}
+.stxt.caution{color:var(--am);text-shadow:0 0 8px rgba(212,149,42,.5);}
+.stxt.danger{color:var(--r);text-shadow:var(--gr);animation:db .7s infinite;}
+@keyframes db{0%,100%{opacity:1}50%{opacity:.2}}
+.sbr{display:flex;gap:3px;margin-top:5px;}
+.sbt{flex:1;background:#050e08;border:1px solid var(--br);color:var(--td);font-family:'VT323',monospace;font-size:13px;padding:2px;cursor:pointer;letter-spacing:1px;transition:all .15s;}
+.sbt:hover{color:var(--g);border-color:var(--gd);}
+.sbt.af{border-color:var(--g);color:var(--g);box-shadow:var(--gl);}
+.sbt.ac{border-color:var(--am);color:var(--am);}
+.sbt.ad{border-color:var(--r);color:var(--r);box-shadow:var(--gr);}
+
+/* Stats */
+.sep{height:1px;background:linear-gradient(90deg,transparent,var(--gd),transparent);margin:7px 0;}
+.slbl{font-size:11px;letter-spacing:3px;color:var(--td);margin-bottom:6px;}
+.srow{margin-bottom:8px;}
+.srl{font-size:12px;letter-spacing:1px;color:var(--td);text-transform:uppercase;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center;}
+.srl em{color:var(--tx);font-style:normal;}
+.sbar-bg{background:#020504;border:1px solid var(--br);height:7px;clip-path:polygon(0 0,calc(100%-4px) 0,100% 4px,100% 100%,0 100%);cursor:pointer;position:relative;}
+.sbar-bg:hover{border-color:var(--brl);}
+.sbar{height:100%;transition:width .3s ease;position:relative;}
+.sbar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:2px;background:rgba(255,255,255,.28);}
+.sbar.p{background:linear-gradient(90deg,#0a2a3a,#1a8acc);box-shadow:0 0 6px rgba(26,138,204,.5);}
+.sbar.i{background:linear-gradient(90deg,#1a1a4a,#4455cc);box-shadow:0 0 6px rgba(68,85,204,.5);}
+.sbar.f{background:linear-gradient(90deg,#4a1010,#cc2211);box-shadow:var(--gr);}
+.sbar.r{background:linear-gradient(90deg,#3a2800,#cc8800);box-shadow:0 0 6px rgba(204,136,0,.5);}
+.sbar.m{background:linear-gradient(90deg,#0a3a1a,#22cc55);box-shadow:var(--gl);}
+.sbar.c{background:linear-gradient(90deg,#2a0a3a,#8833cc);box-shadow:0 0 6px rgba(136,51,204,.5);}
+.sbar.pe{background:linear-gradient(90deg,#3a2200,#cc6600);box-shadow:0 0 6px rgba(204,102,0,.4);}
+.sbar.d{background:linear-gradient(90deg,#0a2a20,#00aa88);box-shadow:0 0 6px rgba(0,170,136,.4);}
+.sbar.ra{background:linear-gradient(90deg,#3a1a00,#ff8800);box-shadow:0 0 6px rgba(255,136,0,.5);}
+.sinput{background:transparent;border:none;color:var(--tx);font-family:'VT323',monospace;font-size:14px;width:28px;text-align:right;outline:none;cursor:pointer;}
+
+/* stat popup */
+.spop{
+  display:none;position:fixed;
+  background:#060e08;border:1px solid var(--gd);
+  padding:10px 14px;z-index:4000;min-width:210px;
+  box-shadow:0 6px 22px rgba(0,0,0,.95),0 0 12px rgba(61,255,122,.08);
+}
+.spop.open{display:block;}
+.sptit{font-size:15px;letter-spacing:3px;color:var(--g);margin-bottom:8px;}
+.spsl{width:100%;accent-color:var(--g);}
+.spv{text-align:center;font-size:24px;color:var(--tb);letter-spacing:2px;margin-top:4px;}
+.spcl{float:right;background:none;border:none;color:var(--r);font-family:'VT323',monospace;font-size:16px;cursor:pointer;}
+
+/* field grid */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.fi label{display:block;font-size:10px;letter-spacing:2px;color:var(--td);margin-bottom:1px;}
+.fi input{background:transparent;border:none;border-bottom:1px solid var(--br);color:var(--tx);font-family:'VT323',monospace;font-size:14px;width:100%;outline:none;letter-spacing:1px;}
+.fi input:focus{border-bottom-color:var(--gd);color:var(--tb);}
+.fi input.ok{color:var(--g);}
+
+/* ═══════════════════════════════════════
+   BRIEFCASE — RE4 faithful metal look
+═══════════════════════════════════════ */
+.bc-outer{
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--m1);position:relative;
+}
+
+/* Big metal frame around the whole briefcase */
+.bc-frame{
+  margin:8px;
+  border:3px solid var(--m4);
+  box-shadow:
+    inset 0 0 0 1px var(--m2),
+    0 0 0 1px var(--m3),
+    inset 2px 2px 6px rgba(0,0,0,.7),
+    2px 2px 0 rgba(0,0,0,.5);
+  display:flex;flex-direction:column;
+  flex:1;overflow:hidden;
+  background:var(--m2);
+  position:relative;
+}
+
+/* Top metal rail with handle */
+.bc-rail{
+  background:var(--chrome);
+  border-bottom:2px solid #1a2420;
+  padding:0 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:36px;flex-shrink:0;
+  position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.4);
+}
+
+/* The handle bump at top center */
+.bc-rail::before{
+  content:'';
+  position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+  width:80px;height:14px;
+  background:linear-gradient(180deg,#4a5e50 0%,#2e3e34 60%,#1e2e24 100%);
+  border:2px solid var(--m4);
+  border-top:none;
+  border-radius:0 0 8px 8px;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.5);
+}
+
+/* Rivets on rail */
+.bc-rail::after{
+  content:'◉ ◉';
+  position:absolute;bottom:4px;left:8px;
+  font-size:6px;color:var(--mh);letter-spacing:4px;
+}
+
+.bc-title{
+  font-family:'VT323',monospace;
+  font-size:16px;letter-spacing:4px;
+  color:var(--ms);
+  text-shadow:0 1px 0 rgba(0,0,0,.8);
+}
+.bc-slots{font-size:11px;letter-spacing:2px;color:var(--mh);}
+
+/* Side reinforcements */
+.bc-sides{
+  flex:1;display:flex;flex-direction:column;overflow:hidden;
+  border-left:4px solid var(--m3);
+  border-right:4px solid var(--m3);
+  position:relative;
+}
+
+/* Corner rivet dots */
+.bc-sides::before,.bc-sides::after{
+  content:'';
+  position:absolute;
+  width:7px;height:7px;
+  background:radial-gradient(circle,var(--mh) 30%,var(--m3) 100%);
+  border-radius:50%;
+  border:1px solid var(--m4);
+  top:6px;
+}
+.bc-sides::before{left:6px;}
+.bc-sides::after{right:6px;}
+
+/* Tabs */
+.bc-tabs{
+  display:flex;background:var(--m1);
+  border-bottom:2px solid #1a2420;
+  flex-shrink:0;padding:4px 10px 0;gap:2px;
+}
+.bctab{
+  padding:3px 12px;
+  font-family:'VT323',monospace;font-size:13px;letter-spacing:2px;
+  background:var(--m2);border:1px solid var(--m3);border-bottom:none;
+  color:var(--mh);cursor:pointer;transition:all .15s;
+  clip-path:polygon(0 100%,0 5px,5px 0,100% 0,100% 100%);
+}
+.bctab:hover{color:var(--ms);background:var(--m3);}
+.bctab.active{background:var(--m3);color:var(--ms);border-color:var(--m4);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
+
+/* ─── THE GRID ─────────────────────────
+   RE4 style: large cells, thick chrome borders
+──────────────────────────────────────── */
+.bc-grid-wrap{
+  flex:1;overflow-y:auto;
+  background:
+    repeating-linear-gradient(90deg,var(--m1) 0,var(--m1) 1px,transparent 1px,transparent calc(100%/8)),
+    repeating-linear-gradient(0deg,var(--m1) 0,var(--m1) 1px,transparent 1px,transparent calc(100%/6));
+  padding:6px;
+  scrollbar-width:thin;scrollbar-color:var(--m4) var(--m1);
+}
+
+.bc-grid{
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  gap:4px;
+  align-content:start;
+}
+
+.slot{
+  aspect-ratio:1;
+  background:linear-gradient(135deg,#0d1410 0%,#080e0a 100%);
+  border:1px solid var(--m4);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.03),inset -1px -1px 0 rgba(0,0,0,.5);
+  position:relative;cursor:pointer;
+  transition:all .12s;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+
+/* Chrome corner on each cell */
+.slot::before{
+  content:'';position:absolute;inset:0;
+  border:1px solid transparent;
+  border-top-color:rgba(255,255,255,.06);
+  border-left-color:rgba(255,255,255,.04);
+  pointer-events:none;
+}
+
+/* Bottom-right shadow bevel */
+.slot::after{
+  content:'';position:absolute;inset:0;
+  border:1px solid transparent;
+  border-bottom-color:rgba(0,0,0,.5);
+  border-right-color:rgba(0,0,0,.5);
+  pointer-events:none;
+}
+
+.slot:hover{background:linear-gradient(135deg,#141e16 0%,#0c1410 100%);border-color:var(--mh);}
+.slot.occ{background:linear-gradient(135deg,#0e1811 0%,#090e0a 100%);border-color:#253228;}
+.slot.eqp{
+  border-color:#4a7055;
+  box-shadow:inset 0 0 10px rgba(61,255,122,.08),inset 1px 1px 0 rgba(255,255,255,.06),inset -1px -1px 0 rgba(0,0,0,.5),0 0 6px rgba(61,255,122,.2);
+}
+.slot.sel{
+  border-color:#8a7030;
+  box-shadow:inset 0 0 10px rgba(212,149,42,.1),inset 1px 1px 0 rgba(255,255,255,.06),0 0 6px rgba(212,149,42,.3);
+}
+
+.s-ico{font-size:18px;line-height:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.9));z-index:1;}
+.s-qty{position:absolute;bottom:2px;right:3px;font-size:9px;color:var(--g);font-family:'VT323',monospace;letter-spacing:0;}
+.s-eq{position:absolute;top:1px;left:1px;font-size:6px;background:var(--r);color:#fff;padding:0 2px;letter-spacing:.5px;}
+.s-tip{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.92);font-size:6px;text-align:center;padding:2px;color:var(--mh);letter-spacing:.5px;opacity:0;transition:opacity .15s;}
+.slot:hover .s-tip{opacity:1;}
+
+/* ─── DETAIL PANEL ─────────────────────
+   RE4 style: dark metal, thick border top
+──────────────────────────────────────── */
+.bc-detail{
+  border-top:3px solid var(--m4);
+  background:linear-gradient(180deg,#0e1610 0%,#080e09 100%);
+  padding:8px 12px;flex-shrink:0;
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.025);
+  position:relative;
+}
+.bc-detail::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 10px,rgba(61,255,122,.01) 10px,rgba(61,255,122,.01) 11px);
+  pointer-events:none;
+}
+.dn{font-size:16px;color:var(--tb);letter-spacing:3px;margin-bottom:3px;position:relative;}
+.dd{font-size:11px;color:var(--td);line-height:1.5;letter-spacing:.5px;position:relative;font-family:'Courier Prime',monospace;}
+.da{display:flex;gap:4px;margin-top:6px;position:relative;}
+.ab{
+  background:var(--m2);border:1px solid var(--m4);
+  color:var(--mh);font-family:'VT323',monospace;font-size:14px;
+  padding:3px 10px;cursor:pointer;letter-spacing:1px;transition:all .12s;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,0 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.ab:hover{background:var(--m3);border-color:var(--mh);color:var(--ms);}
+.ab.use{border-color:#253228;color:var(--g);}
+.ab.use:hover{background:#0a1a0d;}
+
+/* ─── BOTTOM RAIL ──────────────────────── */
+.bc-bottom-rail{
+  background:var(--chrome);
+  border-top:2px solid #1a2420;
+  height:22px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),inset 0 -1px 0 rgba(0,0,0,.4);
+  position:relative;
+}
+
+/* Clasp in the center */
+.bc-bottom-rail::before{
+  content:'';
+  position:absolute;top:-3px;left:50%;transform:translateX(-50%);
+  width:44px;height:10px;
+  background:linear-gradient(180deg,#3a4e40 0%,#2a3830 100%);
+  border:1px solid var(--m4);
+  border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+.bc-latch-txt{font-size:10px;letter-spacing:2px;color:var(--mh);}
+
+/* Add row */
+.add-row{
+  padding:5px 8px;border-top:2px solid #1a2420;
+  display:flex;gap:4px;flex-shrink:0;
+  background:var(--m2);
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.3);
+}
+.asel{
+  flex:1;background:var(--m1);border:1px solid var(--m3);
+  color:var(--ms);font-family:'VT323',monospace;font-size:13px;
+  padding:3px 6px;outline:none;cursor:pointer;
+}
+.asel:focus{border-color:var(--m4);}
+.abtn-add{
+  background:linear-gradient(180deg,#1a2a1c 0%,#0e1a10 100%);
+  border:1px solid #253228;
+  color:var(--g);font-family:'VT323',monospace;font-size:13px;
+  padding:3px 12px;cursor:pointer;letter-spacing:1px;transition:all .2s;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,0 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.abtn-add:hover{background:linear-gradient(180deg,#223a24 0%,#142016 100%);box-shadow:var(--gl);}
+
+/* footer */
+.foot{position:fixed;bottom:5px;right:10px;font-family:'VT323',monospace;font-size:11px;color:var(--td);letter-spacing:2px;z-index:3500;opacity:.7;}
+.foot span{color:var(--gd);}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="flick"></div>
+
+<!-- BOOT -->
+<div id="boot">
+  <div class="blogo">UMBRELLA</div>
+  <div class="bl" id="b1">R.P.D TACTICAL SYSTEM v2.31</div>
+  <div class="bl" id="b2">INITIALISATION BIOS............... OK</div>
+  <div class="bl" id="b3">CHARGEMENT BASE DE DONNEES......... OK</div>
+  <div class="bl" id="b4">VERIFICATION INTEGRITE............. OK</div>
+  <div class="bl" id="b5">DECHIFFRAGE DOSSIER TERRAIN........ OK</div>
+  <div class="bl" id="b6">CONNEXION SERVEUR RACCOON CITY..... ETABLIE</div>
+  <div class="bbw"><div class="bbf" id="bbf"></div><div class="bbl" id="bbl">0%</div></div>
+  <div class="bcred" id="bcr">CODED BY MSCHAP</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+  <div class="hdr">
+    <div class="hlogo">R<span>.</span>P<span>.</span>D</div>
+    <div class="hcenter">DOSSIER OPÉRATEUR — TERRAIN<br><span style="font-size:10px;color:var(--r);letter-spacing:3px">✦ CLASSIFIÉ ✦</span></div>
+    <div class="hright">
+      <div class="hclock" id="clock">00:00:00</div>
+      <!-- MP3 drop zone -->
+      <div class="music-area" id="musicArea"
+        onclick="musicClick()"
+        ondragover="mDragOver(event)" ondragleave="mDragLeave(event)" ondrop="mDrop(event)"
+        title="Glisser un fichier MP3 ici ou cliquer">
+        ♪ GLISSER MP3 ICI
+      </div>
+      <input type="file" id="mp3Input" accept="audio/*" style="display:none" onchange="mp3Selected(event)">
+      <audio id="audioEl" loop></audio>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- LEFT -->
+    <div class="lpanel">
+      <div class="ph">DOSSIER OPÉRATEUR</div>
+      <div class="pb">
+
+        <!-- Portrait -->
+        <div class="port-wrap" id="pw" onclick="triggerFile()" ondragover="pDragOver(event)" ondragleave="pDragLeave(event)" ondrop="pDrop(event)">
+          <img class="p-img" id="pimg" alt="">
+          <div class="p-ico">👤</div>
+          <div class="p-hint">[ GLISSER IMAGE ]<br>ou cliquer</div>
+          <div class="p-lbl">
+            <input class="ni" value="S.T.A.R.S. ALPHA" placeholder="NOM DU PERSONNAGE" maxlength="24">
+            <input class="ri" value="UNITÉ ALPHA — ENQUÊTEUR" placeholder="RÔLE / UNITÉ" maxlength="36">
+          </div>
+        </div>
+        <input type="file" id="fileInp" accept="image/*" style="display:none" onchange="fileSel(event)">
+
+        <!-- Health -->
+        <div class="hbox">
+          <div class="hlbl">[ ÉTAT DE SANTÉ ]</div>
+          <div class="ecgw">
+            <svg class="ecgs" viewBox="0 0 400 36" preserveAspectRatio="none">
+              <polyline id="ecgL" fill="none" stroke="var(--g)" stroke-width="1.5"
+                points="0,18 30,18 40,3 50,33 60,8 70,18 100,18 130,18 140,3 150,33 160,8 170,18 200,18 230,18 240,3 250,33 260,8 270,18 300,18 330,18 340,3 350,33 360,8 370,18 400,18"/>
+            </svg>
+          </div>
+          <div class="stxt fine" id="stxt">FINE</div>
+          <div class="sbr">
+            <button class="sbt af" onclick="setSt('fine',this)">FINE</button>
+            <button class="sbt"    onclick="setSt('caution',this)">CAUTION</button>
+            <button class="sbt"    onclick="setSt('danger',this)">DANGER</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <!-- Stats -->
+        <div class="slbl">[ STATISTIQUES ]</div>
+
+        <div class="srow" id="sr-p">
+          <div class="srl">PRÉCISION <em><input class="sinput" id="vp" value="72" readonly onclick="openStat('p','PRÉCISION',event)"> /100</em></div>
+          <div class="sbar-bg" onclick="openStat('p','PRÉCISION',event)"><div class="sbar p" id="bp" style="width:72%"></div></div>
+        </div>
+        <div class="srow" id="sr-i">
+          <div class="srl">INTELLIGENCE <em><input class="sinput" id="vi" value="85" readonly onclick="openStat('i','INTELLIGENCE',event)"> /100</em></div>
+          <div class="sbar-bg" onclick="openStat('i','INTELLIGENCE',event)"><div class="sbar i" id="bi" style="width:85%"></div></div>
+        </div>
+        <div class="srow" id="sr-f">
+          <div class="srl">FORCE <em><input class="sinput" id="vf" value="60" readonly onclick="openStat('f','FORCE',event)"> /100</em></div>
+          <div class="sbar-bg" onclick="openStat('f','FORCE',event)"><div class="sbar f" id="bf" style="width:60%"></div></div>
+        </div>
+        <div class="srow" id="sr-r">
+          <div class="srl">RÉSISTANCE <em><input class="sinput" id="vr" value="75" readonly onclick="openStat('r','RÉSISTANCE',event)"> /100</em></div>
+          <div class="sbar-bg" onclick="openStat('r','RÉSISTANCE',event)"><div class="sbar r" id="br" style="width:75%"></div></div>
+        </div>
+        <div class="srow" id="sr-m">
+          <div class="srl">MÉDICAL <em><input class="sinput" id="vm" value="55" readonly onclick="openStat('m','MÉDICAL',event)"> /100</em></div>
+          <div class="sbar-bg" onclick="openStat('m','MÉDICAL',event)"><div class="sbar m" id="bm" style="width:55%"></div></div>
+        </div>
+        <div class="srow" id="sr-c">
+          <div class="srl">CHANCE <em><input class="sinput" id="vc" value="40" readonly onclick="openStat('c','CHANCE',event)"> /100</em></div>
+          <div class="sbar-bg" onclick="openStat('c','CHANCE',event)"><div class="sbar c" id="bc" style="width:40%"></div></div>
+        </div>
+        <div class="srow" id="sr-pe">
+          <div class="srl">PERSUASION <em><input class="sinput" id="vpe" value="68" readonly onclick="openStat('pe','PERSUASION',event)"> /100</em></div>
+          <div class="sbar-bg" onclick="openStat('pe','PERSUASION',event)"><div class="sbar pe" id="bpe" style="width:68%"></div></div>
+        </div>
+        <div class="srow" id="sr-d">
+          <div class="srl">DISCRÉTION <em><input class="sinput" id="vd" value="80" readonly onclick="openStat('d','DISCRÉTION',event)"> /100</em></div>
+          <div class="sbar-bg" onclick="openStat('d','DISCRÉTION',event)"><div class="sbar d" id="bd" style="width:80%"></div></div>
+        </div>
+        <div class="srow" id="sr-ra">
+          <div class="srl">RAPIDITÉ <em><input class="sinput" id="vra" value="78" readonly onclick="openStat('ra','RAPIDITÉ',event)"> /100</em></div>
+          <div class="sbar-bg" onclick="openStat('ra','RAPIDITÉ',event)"><div class="sbar ra" id="bra" style="width:78%"></div></div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="slbl" style="margin-bottom:7px">[ INFORMATIONS TERRAIN ]</div>
+        <div class="fg">
+          <div class="fi"><label>RANG</label><input value="SERGENT"></div>
+          <div class="fi"><label>MISSIONS</label><input value="47"></div>
+          <div class="fi"><label>INFECTÉS</label><input value="212"></div>
+          <div class="fi"><label>STATUT</label><input value="ACTIF" class="ok"></div>
+          <div class="fi"><label>ORIGINE</label><input value="Raccoon City"></div>
+          <div class="fi"><label>UNITÉ</label><input value="S.T.A.R.S."></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT — BRIEFCASE -->
+    <div class="bc-outer">
+      <div class="bc-frame">
+
+        <!-- Top rail with handle -->
+        <div class="bc-rail">
+          <div class="bc-title">[ MALLETTE TERRAIN ]</div>
+          <div class="bc-slots" id="slotTxt">0 / 48</div>
+        </div>
+
+        <div class="bc-sides">
+
+          <div class="bc-tabs">
+            <button class="bctab active" onclick="swTab('all',this)">TOUT</button>
+            <button class="bctab"        onclick="swTab('weapons',this)">ARMES</button>
+            <button class="bctab"        onclick="swTab('items',this)">OBJETS</button>
+            <button class="bctab"        onclick="swTab('keys',this)">CLÉS</button>
+          </div>
+
+          <div class="bc-grid-wrap">
+            <div class="bc-grid" id="grid"></div>
+          </div>
+
+          <div class="bc-detail">
+            <div class="dn" id="dn">— SÉLECTIONNER UN OBJET —</div>
+            <div class="dd" id="dd">Cliquez sur un emplacement de la mallette pour afficher les informations.</div>
+            <div class="da" id="da" style="display:none">
+              <button class="ab use" onclick="useIt()">UTILISER</button>
+              <button class="ab"     onclick="eqIt()">ÉQUIPER</button>
+              <button class="ab"     onclick="dropIt()">JETER</button>
+            </div>
+          </div>
+
+          <div class="add-row">
+            <select class="asel" id="asel">
+              <option value="">— RAMASSER UN OBJET —</option>
+              <optgroup label="ARMES">
+                <option value="handgun">Handgun</option>
+                <option value="shotgun">Shotgun</option>
+                <option value="rifle">Fusil de précision</option>
+                <option value="knife">Couteau de combat</option>
+                <option value="grenade">Grenade</option>
+                <option value="flamethrower">Lance-flammes</option>
+                <option value="rpg">Rocket Launcher</option>
+              </optgroup>
+              <optgroup label="SOINS">
+                <option value="herb_g">Herbe verte</option>
+                <option value="herb_r">Herbe rouge</option>
+                <option value="herb_b">Herbe bleue</option>
+                <option value="spray">Spray premiers secours</option>
+                <option value="aid_kit">Kit médical</option>
+              </optgroup>
+              <optgroup label="MUNITIONS">
+                <option value="ammo_9mm">Munitions 9mm</option>
+                <option value="ammo_shot">Cartouches</option>
+                <option value="ammo_mag">Chargeur Magnum</option>
+              </optgroup>
+              <optgroup label="CLÉS & FICHIERS">
+                <option value="key_armor">Armure clé</option>
+                <option value="key_control">Clé salle contrôle</option>
+                <option value="file">Fichier confidentiel</option>
+                <option value="emblem">Emblème</option>
+                <option value="music_box">Boîte à musique</option>
+              </optgroup>
+              <optgroup label="DIVERS">
+                <option value="lighter">Briquet</option>
+                <option value="ink_ribbon">Ruban encreur</option>
+                <option value="film">Pellicule photo</option>
+                <option value="lockpick">Crochet de serrure</option>
+              </optgroup>
+            </select>
+            <button class="abtn-add" onclick="addIt()">+ RAMASSER</button>
+          </div>
+
+        </div>
+
+        <!-- Bottom latch rail -->
+        <div class="bc-bottom-rail">
+          <span class="bc-latch-txt">━━━ ◈ ━━━</span>
+          <span class="bc-latch-txt">━━━ ◈ ━━━</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Stat popup -->
+<div class="spop" id="spop">
+  <button class="spcl" onclick="closeStat()">✕</button>
+  <div class="sptit" id="sptit">STAT</div>
+  <input type="range" class="spsl" id="spsl" min="0" max="100" oninput="slInput(this.value)">
+  <div class="spv" id="spv">0</div>
+</div>
+
+<div class="foot">CODED BY <span>MSCHAP</span></div>
+
+<script>
+// ── ITEMS DB ──────────────────────────────────────
+const ITEMS={
+  handgun:     {name:'Handgun',             icon:'🔫',type:'weapons',desc:'Pistolet semi-auto. Fiable et précis. Munitions 9mm.',count:1,eq:true},
+  shotgun:     {name:'Shotgun',             icon:'🔫',type:'weapons',desc:'Fusil à pompe. Dommages massifs courte portée. Calibre 12.',count:1,eq:true},
+  rifle:       {name:'Fusil de précision',  icon:'🎯',type:'weapons',desc:'Portée maximale. Idéal pour éliminer à distance.',count:1,eq:true},
+  knife:       {name:'Couteau de combat',   icon:'🔪',type:'weapons',desc:'Lame tactique renforcée. Silencieux et efficace.',count:1,eq:true},
+  grenade:     {name:'Grenade',             icon:'💣',type:'weapons',desc:'Grenade à fragmentation. Rayon 3m.',count:3,eq:false},
+  flamethrower:{name:'Lance-flammes',       icon:'🔥',type:'weapons',desc:'Efficace contre les plantes Ivy et créatures.',count:1,eq:true},
+  rpg:         {name:'Rocket Launcher',     icon:'💥',type:'weapons',desc:'Usage unique. Urgences extrêmes seulement.',count:1,eq:true},
+  herb_g:      {name:'Herbe verte',         icon:'🌿',type:'items',  desc:'Restaure partiellement la santé.',count:1,eq:false},
+  herb_r:      {name:'Herbe rouge',         icon:'🌹',type:'items',  desc:'Amplificateur. + herbe verte = soin complet.',count:1,eq:false},
+  herb_b:      {name:'Herbe bleue',         icon:'💙',type:'items',  desc:"Contrepoison. Neutralise les venins.",count:1,eq:false},
+  spray:       {name:'Spray premiers sec.', icon:'💊',type:'items',  desc:'Soin instantané complet.',count:1,eq:false},
+  aid_kit:     {name:'Kit médical',         icon:'🧰',type:'items',  desc:"Soins avancés sur le terrain.",count:1,eq:false},
+  ammo_9mm:    {name:'Munitions 9mm',       icon:'🔹',type:'items',  desc:'Standard Handgun. 15 balles.',count:30,eq:false},
+  ammo_shot:   {name:'Cartouches',          icon:'🔸',type:'items',  desc:'Calibre 12. 8 coups.',count:16,eq:false},
+  ammo_mag:    {name:'Chargeur Magnum',     icon:'🔺',type:'items',  desc:'Puissance max. 6 coups.',count:6,eq:false},
+  key_armor:   {name:'Armure clé',          icon:'🗝️',type:'keys',   desc:'Ouvre salle des armures B3.',count:1,eq:false},
+  key_control: {name:'Clé salle contrôle', icon:'🔑',type:'keys',   desc:'Accès salle de contrôle A1.',count:1,eq:false},
+  file:        {name:'Fichier confidentiel',icon:'📄',type:'keys',   desc:'Rapport Umbrella. TOP SECRET.',count:1,eq:false},
+  emblem:      {name:'Emblème',             icon:'🏆',type:'keys',   desc:"S'emboîte dans le mécanisme du manoir.",count:1,eq:false},
+  music_box:   {name:'Boîte à musique',     icon:'🎵',type:'keys',   desc:'Cache un mécanisme secret.',count:1,eq:false},
+  lighter:     {name:'Briquet',             icon:'🪔',type:'items',  desc:"Allume bougies, brûle certains objets.",count:1,eq:false},
+  ink_ribbon:  {name:'Ruban encreur',       icon:'🎀',type:'items',  desc:'Nécessaire pour sauvegarder.',count:3,eq:false},
+  film:        {name:'Pellicule photo',     icon:'📷',type:'items',  desc:'Révèle des informations cachées.',count:1,eq:false},
+  lockpick:    {name:'Crochet de serrure',  icon:'🔓',type:'items',  desc:'Ouvre petites serrures.',count:1,eq:false},
+};
+
+const TOTAL=48;
+let inv=new Array(TOTAL).fill(null),sel=-1,tab='all';
+inv[0]={...ITEMS.handgun,equipped:true};
+inv[1]={...ITEMS.herb_g};
+inv[2]={...ITEMS.ink_ribbon};
+inv[3]={...ITEMS.key_armor};
+inv[4]={...ITEMS.ammo_9mm};
+inv[5]={...ITEMS.spray};
+inv[6]={...ITEMS.knife};
+inv[7]={...ITEMS.file};
+inv[8]={...ITEMS.grenade};
+inv[9]={...ITEMS.herb_b};
+
+// ── BOOT ──────────────────────────────────────────
+(function boot(){
+  const ids=['b1','b2','b3','b4','b5','b6'],bf=document.getElementById('bbf'),bl=document.getElementById('bbl'),bcr=document.getElementById('bcr');
+  let i=0;
+  function nxt(){
+    if(i<ids.length){document.getElementById(ids[i++]).classList.add('s');setTimeout(nxt,240+Math.random()*180);}
+    else{bcr.classList.add('s');fillBar();}
+  }
+  function fillBar(){
+    let p=0,iv=setInterval(()=>{
+      p+=Math.random()*6+2;
+      if(p>=100){p=100;clearInterval(iv);finish();}
+      bf.style.width=p+'%';bl.textContent=Math.round(p)+'%';
+    },55);
+  }
+  function finish(){
+    setTimeout(()=>{
+      const b=document.getElementById('boot');
+      b.style.transition='opacity .6s';b.style.opacity='0';
+      setTimeout(()=>{b.style.display='none';document.getElementById('app').style.opacity='1';render();tick();setInterval(tick,1000);},650);
+    },700);
+  }
+  setTimeout(nxt,350);
+})();
+
+// ── CLOCK ─────────────────────────────────────────
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+}
+
+// ── MP3 MUSIC ─────────────────────────────────────
+const audio=document.getElementById('audioEl');
+let musicOn=false;
+
+function loadAudio(file){
+  if(!file||!file.type.startsWith('audio/'))return;
+  const url=URL.createObjectURL(file);
+  audio.src=url;
+  audio.volume=0.45;
+  audio.play();
+  musicOn=true;
+  const ma=document.getElementById('musicArea');
+  ma.textContent='♪ '+file.name.replace(/\.[^.]+$/,'').substring(0,18).toUpperCase()+' ▶';
+  ma.classList.add('play');
+}
+function musicClick(){
+  if(!audio.src){document.getElementById('mp3Input').click();return;}
+  if(musicOn){audio.pause();musicOn=false;document.getElementById('musicArea').classList.remove('play');document.getElementById('musicArea').textContent='♪ MUSIQUE — PAUSE';}
+  else{audio.play();musicOn=true;document.getElementById('musicArea').classList.add('play');}
+}
+function mDragOver(e){e.preventDefault();document.getElementById('musicArea').classList.add('has');}
+function mDragLeave(){document.getElementById('musicArea').classList.remove('has');}
+function mDrop(e){e.preventDefault();document.getElementById('musicArea').classList.remove('has');loadAudio(e.dataTransfer.files[0]);}
+function mp3Selected(e){loadAudio(e.target.files[0]);}
+
+// ── PORTRAIT ──────────────────────────────────────
+function triggerFile(){document.getElementById('fileInp').click();}
+function loadImg(f){
+  if(!f||!f.type.startsWith('image/'))return;
+  const r=new FileReader();r.onload=e=>{const img=document.getElementById('pimg');img.src=e.target.result;img.style.display='block';document.querySelector('.p-ico').style.display='none';};r.readAsDataURL(f);
+}
+function fileSel(e){loadImg(e.target.files[0]);}
+function pDragOver(e){e.preventDefault();document.getElementById('pw').classList.add('dov');}
+function pDragLeave(){document.getElementById('pw').classList.remove('dov');}
+function pDrop(e){e.preventDefault();document.getElementById('pw').classList.remove('dov');loadImg(e.dataTransfer.files[0]);}
+
+// ── STATUS ────────────────────────────────────────
+function setSt(s,btn){
+  const st=document.getElementById('stxt'),ecg=document.getElementById('ecgL');
+  document.querySelectorAll('.sbt').forEach(b=>b.className='sbt');
+  const C={
+    fine:   {cls:'fine',   txt:'FINE',      cb:'af',stroke:'var(--g)', dur:'3s',   pts:'0,18 30,18 40,3 50,33 60,8 70,18 100,18 130,18 140,3 150,33 160,8 170,18 200,18 230,18 240,3 250,33 260,8 270,18 300,18 330,18 340,3 350,33 360,8 370,18 400,18'},
+    caution:{cls:'caution',txt:'CAUTION',   cb:'ac',stroke:'var(--am)',dur:'4s',   pts:'0,18 20,18 30,6 40,30 50,13 60,18 90,18 110,18 120,6 130,30 140,13 150,18 180,18 200,18 210,6 220,30 230,13 240,18 270,18 290,18 300,6 310,30 320,13 330,18 360,18 390,6 400,18'},
+    danger: {cls:'danger', txt:'DANGER !!', cb:'ad',stroke:'var(--r)', dur:'1.3s', pts:'0,18 10,16 20,1 25,35 30,1 35,18 60,18 70,16 80,1 85,35 90,1 95,18 120,18 130,16 140,1 145,35 150,1 155,18 180,18 190,16 200,1 205,35 210,1 215,18 240,18 250,16 260,1 265,35 270,1 275,18 300,18 310,16 320,1 325,35 330,1 335,18 360,18 370,16 380,1 385,35 390,1 395,18 400,18'},
+  };
+  const c=C[s];
+  st.className='stxt '+c.cls;st.textContent=c.txt;
+  ecg.setAttribute('stroke',c.stroke);ecg.setAttribute('points',c.pts);
+  document.querySelector('.ecgs').style.animationDuration=c.dur;
+  btn.className='sbt '+c.cb;
+}
+
+// ── STAT EDITOR ───────────────────────────────────
+let curStat=null;
+function openStat(id,label,e){
+  e.stopPropagation();curStat=id;
+  const v=parseInt(document.getElementById('v'+id).value)||0;
+  const pop=document.getElementById('spop');
+  document.getElementById('sptit').textContent='[ '+label+' ]';
+  document.getElementById('spsl').value=v;
+  document.getElementById('spv').textContent=v;
+  const r=e.currentTarget.getBoundingClientRect();
+  pop.style.left=Math.min(r.left,window.innerWidth-230)+'px';
+  pop.style.top=(r.bottom+6)+'px';
+  pop.classList.add('open');
+}
+function slInput(v){
+  if(!curStat)return;
+  document.getElementById('spv').textContent=v;
+  document.getElementById('v'+curStat).value=v;
+  document.getElementById('b'+curStat).style.width=v+'%';
+}
+function closeStat(){document.getElementById('spop').classList.remove('open');curStat=null;}
+document.addEventListener('click',e=>{const p=document.getElementById('spop');if(p.classList.contains('open')&&!p.contains(e.target))closeStat();});
+
+// ── INVENTORY ─────────────────────────────────────
+function render(){
+  const g=document.getElementById('grid');g.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const it=inv[i],vis=it&&(tab==='all'||it.type===tab);
+    const el=document.createElement('div');
+    el.dataset.i=i;el.onclick=()=>pick(i);
+    if(!vis){el.className='slot';el.innerHTML='<div class="s-tip">VIDE</div>';}
+    else{
+      el.className='slot occ'+(it.equipped?' eqp':'')+(sel===i?' sel':'');
+      el.innerHTML=`${it.equipped?'<div class="s-eq">EQ</div>':''}<div class="s-ico">${it.icon}</div>${it.count>1?`<div class="s-qty">${it.count}</div>`:''}<div class="s-tip">${it.name.toUpperCase()}</div>`;
+    }
+    g.appendChild(el);
+  }
+  document.getElementById('slotTxt').textContent=inv.filter(x=>x).length+' / '+TOTAL;
+}
+function pick(i){
+  sel=i;const it=inv[i],vis=it&&(tab==='all'||it.type===tab);
+  document.getElementById('dn').textContent=(!vis)?'— EMPLACEMENT VIDE —':it.name.toUpperCase();
+  document.getElementById('dd').textContent=(!vis)?'Cliquez sur un emplacement occupé.':it.desc;
+  document.getElementById('da').style.display=vis?'flex':'none';
+  render();
+}
+function addIt(){
+  const k=document.getElementById('asel').value;if(!k)return;
+  const f=inv.findIndex(s=>s===null);if(f===-1){alert('MALLETTE PLEINE');return;}
+  inv[f]={...ITEMS[k]};document.getElementById('asel').value='';render();
+}
+function useIt(){
+  if(sel<0||!inv[sel])return;
+  if(inv[sel].type!=='items'){document.getElementById('dd').textContent="Cet objet ne peut pas être utilisé directement.";return;}
+  inv[sel]=null;resetD('Objet utilisé.');render();
+}
+function eqIt(){
+  if(sel<0||!inv[sel])return;
+  if(!inv[sel].eq){document.getElementById('dd').textContent="Cet objet ne peut pas être équipé.";return;}
+  inv.forEach(it=>{if(it)it.equipped=false;});inv[sel].equipped=true;render();
+}
+function dropIt(){
+  if(sel<0||!inv[sel])return;
+  inv[sel]=null;resetD('Objet jeté.');render();
+}
+function resetD(msg){document.getElementById('dn').textContent='— EMPLACEMENT VIDE —';document.getElementById('dd').textContent=msg;document.getElementById('da').style.display='none';sel=-1;}
+function swTab(t,btn){tab=t;document.querySelectorAll('.bctab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+</script>
+</body>
+</html>
